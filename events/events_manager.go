@@ -6,7 +6,6 @@ import (
 	"sync"
 	"time"
 
-	_ "github.com/go-extreme/ddd-cqrs/ddd"
 	"github.com/go-extreme/ddd-cqrs/utils"
 )
 
