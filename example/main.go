@@ -6,7 +6,7 @@ import (
 	"log"
 
 	"github.com/go-extreme/ddd-cqrs/domain"
-	"github.com/go-extreme/ddd-cqrs/errors"
+	"github.com/go-extreme/ddd-cqrs/errs"
 	"github.com/go-extreme/ddd-cqrs/events"
 	"github.com/go-extreme/ddd-cqrs/utils"
 )
@@ -119,7 +119,7 @@ var orderStore = make(map[string]*Order)
 // Command
 type PlaceOrderCommand struct{}
 
-func (c *PlaceOrderCommand) Execute(ctx context.Context, data map[string]interface{}) (*utils.UniqueEntityID, *errors.DomainError) {
+func (c *PlaceOrderCommand) Execute(ctx context.Context, data map[string]interface{}) (*utils.UniqueEntityID, *errs.Error) {
 	customerID := data["customerID"].(string)
 
 	items := []*OrderItem{
@@ -131,7 +131,7 @@ func (c *PlaceOrderCommand) Execute(ctx context.Context, data map[string]interfa
 	orderStore[order.ID().String()] = order
 
 	if err := events.GetEventsManager().DispatchAggregateEvents(ctx, order.ID()); err != nil {
-		return nil, errors.NewUnexpected(err.Error())
+		return nil, errs.NewUnexpected(err.Error())
 	}
 
 	return order.ID(), nil
@@ -147,12 +147,12 @@ type OrderDTO struct {
 	ItemCount  int
 }
 
-func (q *GetOrderQuery) Ask(ctx context.Context, data map[string]interface{}) (*OrderDTO, *errors.DomainError) {
+func (q *GetOrderQuery) Ask(ctx context.Context, data map[string]interface{}) (*OrderDTO, *errs.Error) {
 	orderID := data["orderID"].(string)
 
 	order, exists := orderStore[orderID]
 	if !exists {
-		return nil, errors.NewNotFound("Order not found")
+		return nil, errs.NewNotFound("Order not found")
 	}
 
 	return &OrderDTO{

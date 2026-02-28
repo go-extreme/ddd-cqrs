@@ -260,7 +260,7 @@ import (
     
     "github.com/go-extreme/ddd-cqrs/app"
     "github.com/go-extreme/ddd-cqrs/domain"
-    "github.com/go-extreme/ddd-cqrs/errors"
+    "github.com/go-extreme/ddd-cqrs/errs"
 )
 
 type PlaceOrderCommand struct{}
@@ -277,7 +277,7 @@ type OrderItemInput struct {
     Currency  string
 }
 
-func (c *PlaceOrderCommand) Execute(ctx context.Context, payload interface{}) (*domain.UniqueEntityID, *errors.DomainError) {
+func (c *PlaceOrderCommand) Execute(ctx context.Context, payload interface{}) (*domain.UniqueEntityID, *errs.Error) {
     input, ok := payload.(*PlaceOrderInput)
     if !ok {
         return nil, errors.NewBadRequest("invalid input")
@@ -319,7 +319,7 @@ type GetOrderInput struct {
     OrderID string
 }
 
-func (q *GetOrderQuery) Execute(ctx context.Context, payload interface{}) (interface{}, *errors.DomainError) {
+func (q *GetOrderQuery) Execute(ctx context.Context, payload interface{}) (interface{}, *errs.Error) {
     input, ok := payload.(*GetOrderInput)
     if !ok {
         return nil, errors.NewBadRequest("invalid input")
@@ -405,7 +405,7 @@ project/
 ## Error Handling
 
 ```go
-import "github.com/go-extreme/ddd-cqrs/errors"
+import "github.com/go-extreme/ddd-cqrs/errs"
 
 // Available error types
 errors.NewBadRequest("Invalid input")

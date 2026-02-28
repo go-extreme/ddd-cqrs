@@ -1,4 +1,4 @@
-package errors
+package errs
 
 import (
 	"net/http"
@@ -70,7 +70,37 @@ func TestNewUnexpected(t *testing.T) {
 	})
 }
 
-func TestDomainError_Error(t *testing.T) {
+func TestNewUnauthorized(t *testing.T) {
+	err := NewUnauthorized("")
+	assertError(t, err, Unauthorized, "UNAUTHORIZED_ERROR", "Unauthorized action.", http.StatusForbidden, 0)
+}
+
+func TestNewUnauthenticated(t *testing.T) {
+	err := NewUnauthenticated("")
+	assertError(t, err, Unauthenticated, "UNAUTHENTICATED_ERROR", "Authentication credentials are missing or invalid.", http.StatusUnauthorized, 0)
+}
+
+func TestNewForbidden(t *testing.T) {
+	err := NewForbidden("")
+	assertError(t, err, Forbidden, "FORBIDDEN_ERROR", "You don't have permission to access this resource.", http.StatusForbidden, 0)
+}
+
+func TestNewTooManyRequests(t *testing.T) {
+	err := NewTooManyRequests("")
+	assertError(t, err, TooManyRequests, "TOO_MANY_REQUESTS_ERROR", "Rate limit exceeded.", http.StatusTooManyRequests, 0)
+}
+
+func TestNewServiceUnavailable(t *testing.T) {
+	err := NewServiceUnavailable("")
+	assertError(t, err, ServiceUnavailable, "SERVICE_UNAVAILABLE_ERROR", "Service is temporarily unavailable.", http.StatusServiceUnavailable, 0)
+}
+
+func TestNewGatewayTimeout(t *testing.T) {
+	err := NewGatewayTimeout("")
+	assertError(t, err, GatewayTimeout, "GATEWAY_TIMEOUT_ERROR", "Gateway timeout occurred.", http.StatusGatewayTimeout, 0)
+}
+
+func TestError_Error(t *testing.T) {
 	err := NewBadRequest("test message")
 	if err.Error() != "test message" {
 		t.Errorf("expected 'test message', got '%s'", err.Error())
@@ -127,7 +157,7 @@ func TestNewCustomError(t *testing.T) {
 func TestErrorOption_Extensibility(t *testing.T) {
 	// Custom option to demonstrate extensibility
 	withErrors := func(errors ...string) ErrorOption {
-		return func(e *DomainError) {
+		return func(e *Error) {
 			e.Errors = errors
 		}
 	}
@@ -161,7 +191,7 @@ func TestNewErrorType(t *testing.T) {
 	}
 }
 
-func assertError(t *testing.T, err *DomainError, expectedType ErrorType, expectedCode, expectedMsg string, expectedHTTPCode, expectedErrorsLen int) {
+func assertError(t *testing.T, err *Error, expectedType ErrorType, expectedCode, expectedMsg string, expectedHTTPCode, expectedErrorsLen int) {
 	t.Helper()
 	if err.Type != expectedType {
 		t.Errorf("expected type %s, got %s", expectedType, err.Type)
